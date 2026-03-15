@@ -37,63 +37,66 @@ public class UnityChanContoller : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        animator.SetBool("wait1", isWaitAnim);
-        animator.SetBool("walk1", isWalkAnim);
-        animator.SetBool("jump1", isJumpAnim);
-
-        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
-        {
-            isJumpAnim = true;
-            isWalkAnim = false;
-            isWaitAnim = false;
-
-            rigid.AddForce(transform.up * jumpForce);
-        }
-
         int key = 0;
         if (Input.GetKey(KeyCode.RightArrow)) key = 1;
         if (Input.GetKey(KeyCode.LeftArrow)) key = -1;
 
-        float speedx = Mathf.Abs(rigid.velocity.x);
+        float speedx = Mathf.Abs(rigid.velocity.z);
 
-        if (key == 0)
+        if (key == 0 && isGrounded)
         {
-            isWaitAnim = true;
-            isWalkAnim = false;
+            rigid.velocity = new Vector3(0, rigid.velocity.y, 0);
+
+            transform.eulerAngles = new Vector3(0, 90, 0);
+            animator.SetBool("wait1", true);
+            animator.SetBool("walk1", false);
+
         }
-
-        else if (speedx < maxWalkSpeed)
+        else if (speedx < maxWalkSpeed && isGrounded)
         {
-            isWalkAnim = true;
-            isWaitAnim = false;
+            animator.SetBool("wait1", false);
+            animator.SetBool("walk1", true);
+
+            if(key > 0)
+            {
+                transform.eulerAngles = new Vector3(0, 0, 0);
+            }
+            else
+            {
+                transform.eulerAngles = new Vector3(0, 180, 0);
+            }
 
             rigid.velocity = new Vector3(0, rigid.velocity.y, walkForce * key);
+        }
+        else
+        {
+            
+        }
+
+        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
+        {
+            animator.SetBool("wait1", false);
+            animator.SetBool("walk1", false);
+            animator.SetBool("jump1", true);
+            rigid.AddForce(transform.up * jumpForce);
         }
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.CompareTag("地面"))
+        if (collision.gameObject.CompareTag("Grounded"))
         {
             isGrounded = true;
-            isJumpAnim = false;
+            animator.SetBool("jump1", false);
         }
     }
 
     private void OnCollisionExit(Collision collision)
     {
-        if (collision.gameObject.CompareTag("地面"))
+        if (collision.gameObject.CompareTag("Grounded"))
         {
             isGrounded = false;
-            isJumpAnim = true;
+
         }
     }
-
-    void UpdateAnimation()
-    {
-        animator.SetBool("wait1", state == PlayerState.Wait);
-        animator.SetBool("walk1", state == PlayerState.Walk);
-        animator.SetBool("jump1", state == PlayerState.Jump);
-    }
-    
 }

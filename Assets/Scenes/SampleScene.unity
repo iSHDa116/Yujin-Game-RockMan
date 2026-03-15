@@ -418,7 +418,7 @@ GameObject:
   - component: {fileID: 1268073773}
   m_Layer: 0
   m_Name: "\u30C6\u30B9\u30C8\u30D7\u30EC\u30A4\u306E\u5E8A"
-  m_TagString: "\u5730\u9762"
+  m_TagString: Grounded
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
